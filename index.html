@@ -132,22 +132,24 @@ function gm(h,mx){const m=[];for(let i=1;i<=mx;i++)if(!h.includes(i))m.push(i);r
 /* Cover: ISBN → Open Library cover */
 const cc={};
 function coverUrl(ean){
-  if(!ean||ean==='None'||ean==='nan')return null;
-  return `https://covers.openlibrary.org/b/isbn/${ean}-M.jpg`;
+  if(!ean||ean==='None'||ean==='nan'||String(ean).length<10)return null;
+  return 'https://books.google.com/books/content?vid=isbn:'+ean+'&printsec=frontcover&img=1&zoom=1';
 }
 
 function CoverImg({ean,name,size}){
   const[ok,setOk]=useState(true);
   const url=coverUrl(ean);
   const w=size||42;const h=Math.round(w*1.4);
-  if(url&&ok)return <img style={{width:w,height:h,borderRadius:4,objectFit:'cover',background:'var(--brd)'}} src={url} alt="" loading="lazy" onError={()=>setOk(false)}/>;
+  const onLoad=useCallback((e)=>{if(e.target.naturalWidth<10||e.target.naturalHeight<10)setOk(false)},[]);
+  if(url&&ok)return <img style={{width:w,height:h,borderRadius:4,objectFit:'cover',background:'var(--brd)'}} src={url} alt="" loading="lazy" onError={()=>setOk(false)} onLoad={onLoad}/>;
   return <div style={{width:w,height:h,borderRadius:4,background:'linear-gradient(135deg,#2a2a3a,#1a1a24)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:w>50?16:14,color:'var(--dim)'}}>📖</div>;
 }
 
 function VolCover({ean,num}){
   const[ok,setOk]=useState(true);
   const url=coverUrl(ean);
-  if(url&&ok)return <img className="vl-img" src={url} alt={`Vol.${num}`} loading="lazy" onError={()=>setOk(false)}/>;
+  const onLoad=useCallback((e)=>{if(e.target.naturalWidth<10||e.target.naturalHeight<10)setOk(false)},[]);
+  if(url&&ok)return <img className="vl-img" src={url} alt={`Vol.${num}`} loading="lazy" onError={()=>setOk(false)} onLoad={onLoad}/>;
   return <div className="vl-ph">{num}</div>;
 }
 
